@@ -82,9 +82,9 @@ class Wand(db.Model):
         self.name = name
         self.description = description
         self.price = price
-        self.spell_casting = spell_casting
+        self.spell_strenght = spell_casting
         self.casting_time = casting_time
-        self.max_speed = max_speed
+        self.casting_speed = max_speed
         self.dimensions = dimensions
         self.weight = weight
         self.cost_of_production = cost_of_production
@@ -100,7 +100,7 @@ class Wand(db.Model):
 
 class WandSchema(ma.Schema):
     class Meta:
-        feilds = {'id', 'name', 'description', 'price', 'spell_casting', 'casting_time', 'max_speed', 'dimensions', 'weight', 'cost_of_production', 'series'}
+        fields = ('id', 'name', 'description', 'price', 'spell_strenght', 'casting_time', 'casting_speed', 'dimensions', 'weight', 'cost_of_production', 'series')
 
 wand_schema = WandSchema()
 wands_schema = WandSchema(many = True)

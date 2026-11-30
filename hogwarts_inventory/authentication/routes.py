@@ -12,7 +12,6 @@ def signup():
         if request.method == "POST" and form.validate_on_submit():
             email = form.email.data
             password = form.password.data
-            print(email, password)
 
 
 
@@ -38,7 +37,6 @@ def signin():
         if request.method == "POST" and form.validate_on_submit():
             email = form.email.data
             password = form.password.data
-            print(email, password)
 
             logged_user = User.query.filter(User.email == email).first()
             if logged_user and check_password_hash(logged_user.password, password):
