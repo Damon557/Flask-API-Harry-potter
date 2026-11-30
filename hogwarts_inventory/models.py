@@ -77,14 +77,14 @@ class Wand(db.Model):
     series = db.Column(db.String(150))
     user_token = db.Column(db.String, db.ForeignKey('user.token'), nullable = False)  
 
-    def __init__(self, name, description, price, spell_casting, casting_time, max_speed, dimensions, weight, cost_of_production, series, user_token, id = '' ):
+    def __init__(self, name, description, price, spell_strenght, casting_time, casting_speed, dimensions, weight, cost_of_production, series, user_token, id = '' ):
         self.id = self.set_id()
         self.name = name
         self.description = description
         self.price = price
-        self.spell_strenght = spell_casting
+        self.spell_strenght = spell_strenght
         self.casting_time = casting_time
-        self.casting_speed = max_speed
+        self.casting_speed = casting_speed
         self.dimensions = dimensions
         self.weight = weight
         self.cost_of_production = cost_of_production

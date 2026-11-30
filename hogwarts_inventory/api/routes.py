@@ -4,41 +4,34 @@ from hogwarts_inventory.models import db, Wand, wand_schema, wands_schema
 
 api = Blueprint('api', __name__, url_prefix = '/api')
 
+WAND_FIELDS = ('name', 'description', 'price', 'spell_strenght', 'casting_time', 'casting_speed', 'dimensions', 'weight', 'cost_of_production', 'series')
 
 
-@api.route('/getdata')
-@token_required
-def getdata(current_user_token):
-    return {'name': 'lando'}
+def read_wand_json():
+    data = request.get_json(silent = True)
+    data = data if isinstance(data, dict) else {}
+    return data, [f for f in WAND_FIELDS if f not in data]
 
+
+def missing_response(missing):
+    return jsonify({'message': 'Missing fields', 'missing': missing}), 400
+
+
+def owned_wand(current_user_token, id):
+    return Wand.query.filter_by(id = id, user_token = current_user_token.token).first_or_404()
 
 
 @api.route('/hogwarts', methods = ['POST'])
 @token_required
 def create_hogwarts(current_user_token):
-    name = request.json['name']
-    description = request.json['description']
-    price = request.json['price']
-    spell_strenght = request.json['spell_strenght']
-    casting_time = request.json['casting_time']
-    max_speed = request.json['max_speed']
-    dimensions = request.json['dimensions']
-    weight = request.json['weight']
-    cost_of_production = request.json['cost_of_production']
-    series = request.json['series']
-    user_token = current_user_token.token
+    data, missing = read_wand_json()
+    if missing:
+        return missing_response(missing)
 
-    wand = Wand(name, description, price, spell_strenght, casting_time, max_speed, dimensions, weight, cost_of_production, series, user_token = user_token)
-
+    wand = Wand(**{f: data[f] for f in WAND_FIELDS}, user_token = current_user_token.token)
     db.session.add(wand)
     db.session.commit()
-
-    response =wand_schema.dump(wand)
-    return jsonify(response)
-
-
-def owned_wand(current_user_token, id):
-    return Wand.query.filter_by(id = id, user_token = current_user_token.token).first_or_404()
+    return jsonify(wand_schema.dump(wand))
 
 
 @api.route('/wands/<id>', methods = ['GET'])
@@ -57,28 +50,21 @@ def get_wands(current_user_token):
 @api.route('/wands/<id>', methods = ['POST', 'PUT'])
 @token_required
 def update_wand(current_user_token, id):
-   wand = owned_wand(current_user_token, id)
-   wand.name = request.json['name']
-   wand.description = request.json['description']
-   wand.price = request.json['price']
-   wand.spell_strenght = request.json['spell_strenght']
-   wand.casting_time = request.json['casting_time']
-   wand.casting_speed = request.json['max_speed']
-   wand.dimensions = request.json['dimensions']
-   wand.weight = request.json['weight']
-   wand.cost_of_production = request.json['cost_of_production']
-   wand.series = request.json['series']
+    wand = owned_wand(current_user_token, id)
+    data, missing = read_wand_json()
+    if missing:
+        return missing_response(missing)
 
-   db.session.commit()
-   response =wand_schema.dump(wand)
-   return jsonify(response)
+    for f in WAND_FIELDS:
+        setattr(wand, f, data[f])
+    db.session.commit()
+    return jsonify(wand_schema.dump(wand))
 
 
 @api.route('/wands/<id>', methods = ["DELETE"])
 @token_required
 def delete_wand(current_user_token, id):
-   wand = owned_wand(current_user_token, id)
-   db.session.delete(wand)
-   db.session.commit()
-   response =wand_schema.dump(wand)
-   return jsonify(response)
+    wand = owned_wand(current_user_token, id)
+    db.session.delete(wand)
+    db.session.commit()
+    return jsonify(wand_schema.dump(wand))
